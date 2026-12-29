@@ -3,7 +3,7 @@ import { knock as punch, noise, thud, tone } from '@anaarsonist/ruido/layers';
 import { room, saturate } from '@anaarsonist/ruido/effects';
 import { crackle, shell, strike, type Mode } from './impact';
 
-/** The meter's sounds. Ruido plays them; the materials are the ones the meter is made of. */
+/** The site's sounds. Ruido plays them; the materials are the ones the meter is made of. */
 
 // ---- materials ---------------------------------------------------------------
 /** The big hollow case: a few low boxy modes that die at once. */
@@ -25,7 +25,7 @@ const HEAD: Mode[] = [[176, 0.1, 0.22], [318, 0.085, 0.8], [492, 0.065, 0.9], [7
 /** The table it all stands on. */
 const TABLE: Mode[] = [[92, 0.17, 0.5], [143, 0.15, 0.8], [214, 0.12, 0.9], [318, 0.09, 0.7], [476, 0.065, 0.5], [742, 0.045, 0.35], ...shell(900, 3200, 12, 0.025, 0.12)];
 
-// ---- cues --------------------------------------------------------------------
+// ---- the meter's own parts --------------------------------------------------------------------
 /** The ball slips off its ridge, cracks into the next notch and bounces there, ever more faintly. */
 const detent = defineCue({
   // Quieter than the rest: it comes many times in a row.
@@ -117,8 +117,72 @@ const landing = defineCue({
   ],
 });
 
+// ---- the page's cues -----------------------------------------------------------
+// Ruido's own names for what an interface does, so `play('select')` works as its docs say.
+// They sit under the meter's sounds: smaller parts, touched more lightly.
+/** The same material, cut smaller. */
+const small = (modes: Mode[], by: number) => modes.map(([f, ring, level]) => [f * by, ring / by, level] as const);
+const LITTLE_KEY = small(KEY, 1.5), LITTLE_SWITCH = small(SWITCH, 0.8);
+/** The beeper a meter sounds when its probes find a connection: a thin disc, all of it at one pitch. */
+const beep = (offset: number, seconds: number, frequency = 2350) => [
+  tone({ frequency, waveform: 'sine', attack: 0.002, hold: seconds, sustain: 1, decay: 0.001, release: 0.012, peak: 0.05, offset }),
+  tone({ frequency: frequency * 3, waveform: 'sine', attack: 0.002, hold: seconds, sustain: 1, decay: 0.001, release: 0.008, peak: 0.008, offset }),
+];
+
+const cues = {
+  /** A small button reaching its stop. */
+  tap: defineCue({
+    vary: { pitch: 0.02, level: 0.14 },
+    layers: [
+      strike({ modes: LITTLE_KEY, hits: [[0, 1], [0.0062, 0.2]], contact: 0.18, grit: 0.35, peak: 0.2 }),
+      strike({ modes: CASE, hits: [[0.0004, 1]], contact: 0.7, grit: 0, peak: 0.04 }),
+    ],
+  }),
+  /** One keystroke, quiet enough to come ten times a second. */
+  type: defineCue({
+    vary: { pitch: 0.05, level: 0.3 },
+    room: 0.4,
+    retrigger: 'stack',
+    minInterval: 0.035,
+    layers: [strike({ modes: LITTLE_KEY, hits: [[0, 0.3], [0.0045, 1]], contact: 0.3, grit: 0.25, peak: 0.085 })],
+  }),
+  /** A slider dropping into its slot. */
+  select: defineCue({
+    vary: { pitch: 0.03, level: 0.16 },
+    room: 0.6,
+    layers: [strike({ modes: LITTLE_SWITCH, hits: [[0, 0.25], [0.0032, 1]], contact: 0.09, grit: 0.35, peak: 0.13 })],
+  }),
+  /** A rocker switch: over the middle, then flat against the other side. */
+  toggle: defineCue({
+    vary: { pitch: 0.015, level: 0.1 },
+    layers: [
+      strike({ modes: LITTLE_SWITCH, hits: [[0, 0.35], [0.013, 1], [0.0165, 0.25]], contact: 0.1, grit: 0.35, peak: 0.2 }),
+      strike({ modes: CASE, hits: [[0.0132, 1]], contact: 0.45, grit: 0.05, peak: 0.09 }),
+    ],
+  }),
+  /** The battery door: the catch lets go, then plastic slides on plastic. */
+  open: defineCue({
+    vary: { pitch: 0.02, level: 0.12 },
+    layers: [
+      strike({ modes: LITTLE_SWITCH, hits: [[0, 1]], contact: 0.12, grit: 0.3, peak: 0.12 }),
+      noise({ color: 'pink', type: 'bandpass', frequency: 1500, glideTo: 2900, glideTime: 0.1, q: 0.9, attack: 0.02, decay: 0.1, peak: 0.07, offset: 0.008 }),
+    ],
+  }),
+  /** And back: a shorter slide that ends in the catch. */
+  close: defineCue({
+    vary: { pitch: 0.02, level: 0.12 },
+    layers: [
+      noise({ color: 'pink', type: 'bandpass', frequency: 2600, glideTo: 1400, glideTime: 0.06, q: 0.9, attack: 0.012, decay: 0.055, peak: 0.055 }),
+      strike({ modes: LITTLE_SWITCH, hits: [[0, 0.4], [0.004, 1]], contact: 0.14, grit: 0.3, peak: 0.13, offset: 0.05 }),
+      strike({ modes: CASE, hits: [[0, 1]], contact: 0.5, grit: 0, peak: 0.06, offset: 0.0542 }),
+    ],
+  }),
+  success: defineCue({ layers: beep(0, 0.085) }),
+  warning: defineCue({ layers: [beep(0, 0.05, 1750), beep(0.11, 0.05, 1750)] }),
+};
+
 // A small room with things in it: near, and gone quickly.
-setTheme(defineTheme({ name: 'meter', space: room({ mix: 0.16 }), cues: {} }));
+setTheme(defineTheme({ name: 'meter', space: room({ mix: 0.16 }), cues }));
 
 // ---- playing -----------------------------------------------------------------
 const root = document.documentElement;
@@ -141,7 +205,7 @@ export function setOn(on: boolean) {
   root.dataset.sound = on ? 'on' : 'off';
   try { localStorage.setItem('sound', root.dataset.sound); } catch { /* Private windows forget. */ }
   setEnabled(on);
-  if (on) keyDown('very'); // So it is clear what was switched on.
+  if (on) flip(true); // So it is clear what was switched on.
 }
 
 const sound = (cue: Parameters<typeof play>[0], pitch = 0) => {
@@ -151,6 +215,11 @@ const sound = (cue: Parameters<typeof play>[0], pitch = 0) => {
 };
 /** The three keys are cut from the same mould, so they differ by less than a semitone. */
 const KEYS = { not: -0.7, very: 0, but: 0.6 };
+
+/** One of the page's cues. */
+export const cue = (name: keyof typeof cues, pitch = 0) => sound(name, pitch);
+/** The two sides of a switch are not quite the same. */
+export const flip = (on: boolean) => cue('toggle', on ? 0.8 : -0.8);
 
 export const knob = () => sound(detent);
 export const keyDown = (name: keyof typeof KEYS) => sound(down, KEYS[name]);

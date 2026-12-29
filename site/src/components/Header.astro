@@ -28,6 +28,7 @@ const here = (href: string) => (Astro.url.pathname.startsWith(href.slice(0, -1))
 
 <script>
   import * as sound from '../scripts/sound';
+  import '../scripts/cues';
 
   // Coming back to this page finds the menu closed.
   addEventListener('pagehide', () => document.querySelector<HTMLElement>('#menu')!.hidePopover());
@@ -43,6 +44,7 @@ const here = (href: string) => (Astro.url.pathname.startsWith(href.slice(0, -1))
   const root = document.documentElement;
   const show = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
   button.addEventListener('click', () => {
+    sound.flip(root.dataset.theme !== 'dark');
     const change = () => (window as unknown as { setTheme(t: string): void }).setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
     if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root.dataset.recolor = '';
@@ -57,7 +59,7 @@ const here = (href: string) => (Astro.url.pathname.startsWith(href.slice(0, -1))
 <style>
   header { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: 76px; padding-inline: var(--gutter); }
   .name { justify-self: start; font-weight: 600; font-size: 18px; letter-spacing: -0.02em; text-decoration: none; padding-block: 10px; }
-  /* Centered between the two sides, so the links stay put when a page needs fewer buttons. */
+  /* Centered between the two sides, so the links stay put whatever the sides hold. */
   .pages { display: flex; font-size: 15px; }
   .link { position: relative; display: grid; place-items: center; height: 44px; padding-inline: 14px; color: var(--quiet); text-decoration: none; transition: color 150ms ease; }
   .link[aria-current] { color: var(--ink); }
@@ -75,8 +77,6 @@ const here = (href: string) => (Astro.url.pathname.startsWith(href.slice(0, -1))
   .cross { transform-origin: center; }
   .cross, :global([data-sound="off"]) .waves { opacity: 0; scale: 0.7; }
   :global([data-sound="off"]) .cross { opacity: 1; scale: 1; }
-  /* Only the meter makes any noise. */
-  :global(body:not(:has(.bench))) .sound { display: none; }
   .theme svg { transition: rotate 300ms var(--ease-out); }
   .theme[aria-pressed="true"] svg { rotate: 180deg; }
 
