@@ -1,0 +1,23 @@
+---
+/** The field the probe touches. */
+interface Props {
+  value: string;
+  label?: string;
+  /** Keeps the probe at the end of the rule, clear of what is below. */
+  pin?: boolean;
+}
+const { value, pin, label = 'A line for the robot to read. Start it with @' } = Astro.props;
+---
+
+<div class="line">
+  <label class="sr-only" for="line">{label}</label>
+  <input id="line" class="field feels looks" type="text" data-pin={pin ? '' : undefined} value={`@ ${value}`} autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80" enterkeyhint="done" />
+  <p class="answer" role="status" id="answer"></p>
+</div>
+
+<style>
+  .line { width: 100%; margin-top: 12px; }
+  #line { height: 90px; padding-top: 14px; border-bottom: 2px solid var(--ink); font-size: 40px; outline-offset: 6px; }
+  .answer { margin-top: 14px; font-size: 15px; color: var(--quiet); min-height: 1.55em; }
+  @media (max-width: 860px) { #line { height: 72px; } }
+</style>

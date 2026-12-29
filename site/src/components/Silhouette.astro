@@ -1,0 +1,88 @@
+---
+/** The meter's outline while the 3D one loads. Worked out at build time from the
+    model's own measurements and camera, so the model fades in exactly on top. */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { FOV, SHOTS, type Shot } from '../shots';
+
+interface Props { shot: Shot }
+const { at, w, h, yaw, pitch } = SHOTS[Astro.props.shot];
+
+const target = new THREE.Vector3(...at);
+// The box the meter fills is about nine tenths of the canvas.
+const distance = (h * 1.1) / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+const camera = new THREE.Object3D();
+camera.position.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(distance).add(target);
+camera.up.set(0, 1, 0);
+const view = new THREE.Matrix4().lookAt(camera.position, target, camera.up).setPosition(camera.position).invert();
+
+type Point = [number, number];
+/** The outline around a set of points (Andrew's monotone chain). */
+function hull(points: Point[]) {
+  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list: Point[]) => {
+    const out: Point[] = [];
+    for (const p of list) {
+      while (out.length > 1) {
+        const [a, b] = [out.at(-2)!, out.at(-1)!];
+        if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) > 1e-4) break;
+        out.pop();
+      }
+      out.push(p);
+    }
+    return out.slice(0, -1);
+  };
+  return [...half(points), ...half([...points].reverse())];
+}
+function outline(shape: THREE.BufferGeometry) {
+  const spots = shape.getAttribute('position'), v = new THREE.Vector3(), points: Point[] = [];
+  for (let i = 0; i < spots.count; i++) {
+    v.fromBufferAttribute(spots, i).applyMatrix4(view);
+    points.push([(v.x * distance) / -v.z, (v.y * distance) / v.z]);
+  }
+  return `M${hull(points).map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join('L')}z`;
+}
+const box = (bw: number, bh: number, bd: number, r: number, x: number, y: number, z: number, size = 1) =>
+  outline(new RoundedBoxGeometry(bw, bh, bd, 3, r).scale(size, size, size).translate(x, y, z));
+
+// Back to front. The numbers are the ones in scripts/meter.ts.
+const body = 6.3, head = 16.1, size = 0.42;
+const layers = {
+  shell: [
+    ...[-1, 1].map((s) => box(1.7, 0.6, 3.8, 0.25, s * 3.7, body - 5.85, 0)),
+    box(11.8, 11.4, 5, 0.85, 0, body, 0),
+  ],
+  panel: [box(10.4, 10, 0.5, 0.24, 0, body, 2.41)],
+  part: [
+    ...[-1, 0, 1].map((i) => box(3.08, 2.66, 0.44, 0.2, i * 3.28, body + 3.05, 2.76)),
+    outline(new THREE.CylinderGeometry(1.42, 1.6, 0.6, 36).rotateX(Math.PI / 2).translate(-1.95, body - 2, 2.96)),
+    ...[0, 1, 2].map((i) => box(2.28, 0.98, 0.62, 0.17, 3.35, body + 0.02 - i * 1.32, 3.02)),
+  ],
+  neck: [outline(new THREE.CylinderGeometry(1.6, 1.6, 1.2, 28).translate(0, 12.4, 0))],
+  shellTop: [box(17.7, 14, 11, 0.45, 0, head, 0, size), box(15.8, 15.8, 12, 0.55, 0, head, 0, size)],
+  screen: [box(14.8, 10.4, 0.3, 0.14, 0, head - 1.4 * size, 6 * size, size)],
+};
+---
+
+<svg class="silhouette" viewBox={`${-w / 2} ${-h / 2} ${w} ${h}`} aria-hidden="true">
+  <g>{Object.entries(layers).map(([name, paths]) => <path class={name} d={paths.join('')} />)}</g>
+</svg>
+
+<style>
+  .silhouette { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transition: opacity 260ms ease 200ms; }
+  .shell, .shellTop { fill: color-mix(in oklab, var(--ink) 11%, var(--bg)); }
+  .neck, .panel, .screen { fill: color-mix(in oklab, var(--ink) 18%, var(--bg)); }
+  .part { fill: color-mix(in oklab, var(--ink) 11%, var(--bg)); }
+
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .silhouette { animation: wait 1.5s ease-in-out infinite alternate; }
+    /* Between pages the last meter is still fading, so the outline holds back. */
+    :global([data-within]) .silhouette g { animation: appear 200ms ease 420ms backwards; }
+  }
+  @keyframes wait { from { opacity: 1; } to { opacity: 0.55; } }
+  @keyframes appear { from { opacity: 0; } }
+
+  /* Without WebGL the outline is all there is, so it stops waiting. */
+  :global(.stage[data-state]) .silhouette { animation: none; }
+  :global(.stage[data-state="ready"]) .silhouette { opacity: 0; }
+</style>

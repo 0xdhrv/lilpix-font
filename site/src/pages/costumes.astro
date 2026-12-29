@@ -1,0 +1,42 @@
+---
+import Page from '../layouts/Page.astro';
+import Bench from '../components/Bench.astro';
+import Line from '../components/Line.astro';
+import Outfit from '../components/Outfit.astro';
+import data from '../data/feels.json';
+
+const costumes = Object.values(data.costumes);
+const groups = [...new Set(costumes.map((c) => c.group))];
+---
+
+<Page title="Costumes · Lilpix Feels" description={`${costumes.length} costumes for festivals and characters around the world, worn by a robot in a font.`} alt="“230 things to wear” beside the yellow meter, dressed as a wizard, its red probe touching the line “the wizard is not happy”.">
+  <Bench shot="dressed">
+    <section class="long" data-shot="dressed">
+      <h1>{costumes.length} things to wear</h1>
+      <p>Put a festival or a character anywhere in a line and the robot gets dressed. The face still follows how the line feels.</p>
+      <Line value="the wizard is not happy" pin />
+      <label class="find">Find a costume
+        <input id="find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="carnival" />
+      </label>
+      <p class="quiet" id="found" role="status"></p>
+      {groups.map((g) => (
+        <div class="group">
+          <h2>{g}</h2>
+          <ul class="wardrobe">
+            {costumes.filter((c) => c.group === g).map((c) => <li data-find={c.words.join(' ')}><Outfit word={c.words[0]!} /></li>)}
+          </ul>
+        </div>
+      ))}
+    </section>
+  </Bench>
+</Page>
+
+<script>
+  import '../scripts/find';
+</script>
+
+<style>
+  .group { width: 100%; padding-top: 28px; }
+  .group h2 { font-size: 24px; letter-spacing: -0.025em; }
+  ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; margin-top: 8px; padding: 0; list-style: none; }
+</style>

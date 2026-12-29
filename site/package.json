@@ -1,0 +1,29 @@
+{
+  "name": "lilpix-feels-site",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "data": "uv run --with fonttools --with brotli python scripts/export.py",
+    "test": "node --test scripts/reader.test.mjs",
+    "check": "astro check",
+    "build": "astro build",
+    "og": "node scripts/og.mjs",
+    "preview": "astro preview",
+    "deploy": "npm run build && cf deploy ./dist"
+  },
+  "dependencies": {
+    "@anaarsonist/ruido": "^0.2.4",
+    "@fontsource-variable/geist": "^6.0.1",
+    "animejs": "^5.1.0",
+    "astro": "^7.5.4",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/three": "^0.188.0",
+    "cf": "^1.4.0",
+    "typescript": "^5.9.3"
+  }
+}

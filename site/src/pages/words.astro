@@ -1,0 +1,67 @@
+---
+import Page from '../layouts/Page.astro';
+import Bench from '../components/Bench.astro';
+import Line from '../components/Line.astro';
+import data from '../data/feels.json';
+import type { Entry } from '../scripts/reader';
+
+const names: Record<string, string> = {
+  '3,2,0': 'Thrilled', '2,1,0': 'Happy', '1,0,0': 'Fine', '2,-2,0': 'Calm', '2,1,2': 'Proud', '0,3,0': 'Surprised',
+  '-1,-1,0': 'Underwhelmed', '-1,-3,0': 'Bored', '-2,-2,-1': 'Sad', '-2,0,0': 'Going badly', '-2,1,2': 'Annoyed', '-2,2,-2': 'Scared', '-3,2,2': 'Furious',
+};
+const words = Object.entries(data.words as unknown as Record<string, Entry>);
+const feelings = new Map(Object.keys(names).map((k) => [k, [] as string[]]));
+const topics = new Map(Object.keys(data.topics).map((k) => [k, [] as string[]]));
+const small: Record<string, string[]> = { not: [], very: [], but: [] };
+let dressed = 0;
+for (const [word, e] of words) {
+  if (typeof e === 'string') small[e]!.push(word);
+  else if (e[4]) dressed++;
+  else if (e[3]) topics.get(e[3])!.push(word);
+  else {
+    const list = feelings.get(e.slice(0, 3).join());
+    if (!list) throw new Error(`No name for the feeling of “${word}”: ${e}`);
+    list.push(word);
+  }
+}
+const signed = (n: string) => (Number(n) > 0 ? `+${n}` : n.replace('-', '−'));
+const groups = [
+  ...[...feelings].map(([k, list]) => { const [v, a, d] = k.split(',') as [string, string, string]; return { name: names[k]!, note: `mood ${signed(v)}, energy ${signed(a)}, control ${signed(d)}`, list }; }),
+  ...Object.entries(small).map(([k, list]) => ({ name: `Works like “${k}”`, note: '', list })),
+  ...[...topics].map(([k, list]) => ({ name: `About ${k === 'ask' ? 'a question' : k}`, note: '', list })),
+];
+---
+
+<Page title="Words · Lilpix Feels" description={`All ${words.length} words and phrases Lilpix Feels understands, and what each one does to the robot.`} alt="“Every word it knows” beside the yellow meter, whose red probe touches the line “over the moon”.">
+  <Bench>
+    <section class="long" data-shot="whole">
+      <h1>Every word it knows</h1>
+      <p>{words.length.toLocaleString('en')} words and phrases, in English with some Hindi and Gujarati. Press one to see what the robot makes of it.</p>
+      <Line value="over the moon" pin />
+      <label class="find">Find a word
+        <input id="find" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="monday" />
+      </label>
+      <p class="quiet" id="found" role="status">{dressed} more put on a <a href="/costumes/">costume</a>.</p>
+      {groups.map(({ name, note, list }) => (
+        <div class="group">
+          <h2>{name}</h2>
+          {note && <p class="quiet">{note}</p>}
+          <ul>{list.map((w) => <li data-find={w}><button type="button" data-line={w}>{w.replace("'", '’')}</button></li>)}</ul>
+        </div>
+      ))}
+    </section>
+  </Bench>
+</Page>
+
+<script>
+  import '../scripts/find';
+</script>
+
+<style>
+  .group { width: 100%; padding-top: 28px; }
+  .group h2 { font-size: 24px; letter-spacing: -0.025em; }
+  ul { display: flex; flex-wrap: wrap; margin: 8px -8px 0; padding: 0; list-style: none; }
+  li button { min-height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--quiet); }
+  @media (hover: hover) { li button:hover { background: var(--raised); color: var(--ink); } }
+  @media (pointer: coarse) { li button { min-width: 44px; min-height: 44px; } }
+</style>

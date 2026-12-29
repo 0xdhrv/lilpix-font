@@ -1,0 +1,134 @@
+---
+import Page from '../layouts/Page.astro';
+import Bench from '../components/Bench.astro';
+import Line from '../components/Line.astro';
+import Face from '../components/Face.astro';
+import Faces from '../components/Faces.astro';
+import data from '../data/feels.json';
+import { topics } from '../lines';
+
+const moods = ['very bad', 'bad', 'neither', 'good', 'very good'];
+const energies = ['calm', 'middling', 'loud'];
+const controls = ['small', 'even', 'in charge'];
+---
+
+<Page title="How it works · Lilpix Feels" description="How a font reads a sentence: it marks the words it knows, adds up three scores, and swaps the @ for a face." alt="“How a font reads a sentence” beside the yellow meter, whose red probe touches the line “i was not very happy but we won”.">
+  <Faces />
+  <Bench>
+    <section data-shot="whole">
+      <h1>How a font reads a sentence</h1>
+      <p>A font can swap some letters for others. That is how “fi” becomes one shape. Lilpix Feels does it twenty times in a row, and ends up with a face. Change the line and follow it down.</p>
+      <Line value="i was not very happy but we won" />
+    </section>
+
+    <section data-shot="whole" id="marks">
+      <h2>1. It marks the words it knows</h2>
+      <p>Behind each word it leaves marks that take up no room and can’t be seen. They carry the scores. Only whole words count, so “sad” is marked and “saddle” isn’t.</p>
+      <p class="marked" id="marked"></p>
+      <p class="quiet">Mood is on top, energy and control below it. Words with no numbers pass straight through.</p>
+    </section>
+
+    <section data-shot="keys" id="nudges">
+      <h2>2. Not and very change what comes next</h2>
+      <p>“Not” turns the next feeling around and takes the energy out of it. “Very” adds one. A comma or a full stop ends their reach.</p>
+      <table>
+        <thead><tr><th scope="col">Mood</th><th scope="col">On its own</th><th scope="col">After not</th><th scope="col">After very</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">good</th><td>+1</td><td>−1</td><td>+2</td></tr>
+          <tr><th scope="row">happy</th><td>+2</td><td>−2</td><td>+3</td></tr>
+          <tr><th scope="row">sad</th><td>−2</td><td>+1</td><td>−3</td></tr>
+          <tr><th scope="row">furious</th><td>−3</td><td>+2</td><td>−4</td></tr>
+        </tbody>
+      </table>
+      <p class="quiet">Not sad is only a little good. That is how people mean it.</p>
+    </section>
+
+    <section data-shot="gauges" id="sums">
+      <h2>3. It adds up, backwards</h2>
+      <p>Fonts can work from the end of a line to the start. So the last mark hands its score to the one before it, and so on back to the @. Pass a “but” and the sum so far doubles.</p>
+      <ol class="chain" id="chain"></ol>
+    </section>
+
+    <section data-shot="head" id="faces">
+      <h2>4. The totals pick a face</h2>
+      <p>Mood picks the row and energy the column. Where there is more than one face, control decides.</p>
+      <div class="scroll">
+        <table class="grid">
+          <thead><tr><td></td>{energies.map((e) => <th scope="col">{e}</th>)}</tr></thead>
+          <tbody>
+            {data.feel.map((row, m) => (
+              <tr><th scope="row">{moods[m]}</th>
+                {row.map((cell, e) => (
+                  <td><div class="cell">{[...new Set(cell)].map((name) => <span data-cell={`${m}${e}`} data-name={name} title={cell.flatMap((n, c) => (n === name ? controls[c]! : [])).join(', ')}><Face name={name} /></span>)}</div></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="quiet" id="picked" role="status"></p>
+    </section>
+
+    <section data-shot="dial" id="topics" class="long">
+      <h2>5. Unless there is a topic</h2>
+      <p>If the line is about something, the topic picks the face and only mood matters. Press a topic to try it.</p>
+      <div class="scroll">
+        <table class="grid topics">
+          <thead><tr><td></td>{['very bad', '', '', '', 'very good'].map((m) => <th scope="col">{m}</th>)}</tr></thead>
+          <tbody>
+            {Object.entries(data.topics).map(([topic, faces]) => (
+              <tr data-row={topic}><th scope="row"><button type="button" data-topic={topic} data-line={topics[topic]}>{topic}</button></th>
+                {faces.map((name, m) => <td><span data-mood={m}><Face name={name} /></span></td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section data-shot="back">
+      <h2>6. A costume goes on last</h2>
+      <p>Festivals and characters leave one more mark. It swaps the plain robot for a dressed one and leaves the face alone, so a sad pirate is still sad.</p>
+      <div class="controls">
+        <button class="button" type="button" data-line="the pirate is sad">Sad pirate</button>
+        <button class="button" type="button" data-line="happy diwali">Happy Diwali</button>
+        <button class="button" type="button" data-line="the king is furious">Furious king</button>
+      </div>
+      <p class="quiet"><a href="/costumes/">See all the costumes</a> or <a href="/words/">look up a word</a>.</p>
+    </section>
+  </Bench>
+</Page>
+
+<script>
+  import '../scripts/how-it-works';
+</script>
+
+<style>
+  .marked { display: flex; flex-wrap: wrap; gap: 14px 12px; font-size: 24px; line-height: 1.2; }
+  .marked :global(span) { display: grid; justify-items: start; align-content: start; }
+  .marked :global(small) { font-size: 13px; line-height: 1.4; color: var(--quiet); font-variant-numeric: tabular-nums; }
+  .marked :global(.up), .chain :global(.up) { color: var(--green); }
+  .marked :global(.down), .chain :global(.down) { color: var(--red); }
+  .marked :global(.topic) { color: var(--blue); }
+
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+  :is(th, td) { padding: 9px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+  :is(th, td):first-child { text-align: left; }
+  thead :is(th, td) { font-size: 14px; color: var(--quiet); }
+
+  .chain { width: 100%; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+  .chain :global(li) { display: grid; grid-template-columns: 1fr 6ch 11ch; padding: 9px 0; border-bottom: 1px solid var(--line); text-align: right; }
+  .chain :global(li > :first-child) { text-align: left; }
+  .chain :global(li > :last-child) { color: var(--quiet); }
+  .chain :global(li:last-child) { border: 0; font-weight: 600; }
+
+  .scroll { width: 100%; overflow-x: auto; }
+  .grid :is(th, td) { padding: 6px 4px; text-align: left; border: 0; }
+  .grid tbody th { font-size: 15px; white-space: nowrap; padding-right: 12px; }
+  .cell { display: flex; gap: 4px; }
+  .grid span { display: block; width: max-content; padding: 3px; border-radius: 9px; transition: background-color 200ms ease; }
+  .grid span[data-on] { background: #f6b912; }
+  .topics button { min-height: 40px; padding: 0; border: 0; background: none; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 0.25em; }
+  @media (hover: hover) { .topics button:hover { text-decoration-color: currentColor; } }
+  @media (max-width: 860px) { .cell { flex-direction: column; } .topics :global(.face) { width: 36px; height: 27px; } .topics button { min-width: 44px; min-height: 44px; text-align: left; } }
+</style>

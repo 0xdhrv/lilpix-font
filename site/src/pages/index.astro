@@ -1,0 +1,136 @@
+---
+import Page from '../layouts/Page.astro';
+import Bench from '../components/Bench.astro';
+import Line from '../components/Line.astro';
+import Outfit from '../components/Outfit.astro';
+import data from '../data/feels.json';
+import { opening, pairs, topics } from '../lines';
+
+const words = Object.keys(data.words).length.toLocaleString('en');
+const costumes = Object.keys(data.costumes).length;
+const rail = ['diwali', 'king', 'holi', 'santa', 'pirate', 'oktoberfest', 'viking', 'hanami', 'chef', 'witch'];
+const css = `@font-face {
+  font-family: "Lilpix Feels";
+  src: url("/fonts/LilpixFeels.woff2") format("woff2");
+}
+
+/* Letter-spacing turns ligatures off, so leave it at 0. */
+.feels {
+  font-family: "Lilpix Feels";
+  letter-spacing: 0;
+  white-space: nowrap;
+}`;
+---
+
+<Page
+  title="Lilpix Feels · A font that reads how a line feels"
+  description="Start a line with @ and a small pixel robot shows how it feels. A color font, with no script and no model behind it."
+>
+  <Bench>
+      <section class="hero" data-shot="whole">
+        <h1>You write the line. The robot feels it.</h1>
+        <p>Lilpix Feels is a font. Start a line with @ and a small robot shows how the line feels.</p>
+
+        <Line value={opening} />
+
+        <div class="controls">
+          <button class="button" type="button" data-press="not"><i style="--c: var(--red)"></i>not</button>
+          <button class="button" type="button" data-press="very"><i style="--c: var(--green)"></i>very</button>
+          <button class="button" type="button" data-press="but"><i style="--c: var(--blue)"></i>but</button>
+          <button class="button" type="button" id="another">Another line</button>
+        </div>
+      </section>
+
+      <section id="adds-up" data-shot="gauges">
+        <h2>It keeps three scores</h2>
+        <p>Each word the font knows is worth something in mood, energy and control. It adds them up from the end of the line back to the @, and the totals pick a face.</p>
+        <table>
+          <caption class="sr-only">What each word in your line adds</caption>
+          <thead><tr><th scope="col">Your line</th><th scope="col">Mood</th><th scope="col">Energy</th><th scope="col">Control</th></tr></thead>
+          <tbody id="tally"></tbody>
+          <tfoot><tr><th scope="row">Total</th><td id="mood"></td><td id="energy"></td><td id="control"></td></tr></tfoot>
+        </table>
+        <p class="quiet">Scores stop at 8 either way. Understood words turn green, red or blue as you type. <a href="/how-it-works/">See every step</a>.</p>
+      </section>
+
+      <section id="small-words" data-shot="keys">
+        <h2>Small words change everything</h2>
+        <p>“Not” flips the next feeling. “Very” pushes it further. Whatever follows “but” counts double, because that is usually the real point.</p>
+        <ul class="pairs">
+          {pairs.map((pair) => (
+            <li>{pair.map((line) => <button type="button" class="feels looks" data-line={line}>@ {line}</button>)}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="topics" data-shot="dial">
+        <h2>It knows what you’re on about</h2>
+        <p>A bad day with code and a bad day with rain are different faces. There are {Object.keys(topics).length} topics on the dial. <span class="mouse">Scroll over the meter to turn it.</span><span class="finger">Drag the knob to turn it.</span></p>
+        <ul class="topics">
+          {Object.entries(topics).map(([topic, line]) => <li><button type="button" data-line={line} data-topic={topic}>{topic}</button></li>)}
+        </ul>
+      </section>
+
+      <section id="costumes" data-shot="head">
+        <h2>It dresses for the occasion</h2>
+        <p>Name a festival or a character and the robot puts something on. There are {costumes} outfits, from Diwali to the cheese rolling.</p>
+        <ul class="wardrobe">{rail.map((word) => <li><Outfit word={word} /></li>)}</ul>
+        <a class="button" href="/costumes/">See all {costumes}</a>
+      </section>
+
+      <section id="download" data-shot="back">
+        <h2>All of it is in the font</h2>
+        <p>No script, no model, no server. The reading is done by OpenType substitution rules, the same kind that join an f to an i, so nothing you type goes anywhere. Copy a line and you get your own words back.</p>
+        <p>It knows {words} words and phrases in English, with some Hindi and Gujarati. It can’t spot sarcasm. <a href="/words/">Look up a word</a>, or <a href="/in-use/">see it in use</a>.</p>
+        <div class="controls">
+          <a class="button solid" href="/fonts/LilpixFeels.zip" download>Download the font</a>
+          <button class="button" type="button" id="copy" aria-live="polite">Copy CSS</button>
+        </div>
+        <pre tabindex="0"><code id="css">{css}</code></pre>
+        <p class="quiet">Lines that wrap are only tested in Chromium. Elsewhere, keep each one on a single line. The 3D meter on this page runs on a copy of the font’s rules; every robot drawn in text is the font itself.</p>
+      </section>
+  </Bench>
+
+</Page>
+
+<script>
+  import '../scripts/tally';
+  import '../scripts/copy';
+</script>
+
+<style>
+  .hero > p:first-of-type { font-size: 19px; color: var(--quiet); }
+
+  .button i { width: 10px; height: 10px; margin-right: 9px; border-radius: 3px; background: var(--c); }
+
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  /* The rows are written by script, so these reach past Astro's scoping. */
+  table :global(:is(th, td)) { padding: 9px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+  table :global(:is(th, td):first-child) { text-align: left; }
+  thead th { font-size: 14px; color: var(--quiet); }
+  tfoot :is(th, td) { font-weight: 600; border-bottom: 0; }
+  tbody :global(.up) { color: var(--green); }
+  tbody :global(.down) { color: var(--red); }
+  tbody :global(.why) { color: var(--quiet); font-size: 14px; margin-left: 8px; }
+
+  /* As wide as its longest label, so Download beside it never moves. */
+  #copy { min-width: 116px; }
+
+  .finger { display: none; }
+  @media (hover: none) { .mouse { display: none; } .finger { display: inline; } }
+
+  ul { list-style: none; }
+  .pairs { width: 100%; }
+  .pairs li { display: grid; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .pairs button { padding: 8px 0 2px; border: 0; background: none; text-align: left; font-size: clamp(20px, 1.9vw, 27px); overflow: hidden; }
+
+  .topics { display: flex; flex-wrap: wrap; gap: 0 4px; margin-inline: -10px; }
+  .topics button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font-size: 19px; color: var(--quiet); transition: color 120ms ease; }
+  .topics button[aria-current] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 3px; text-decoration-color: #f6b912; text-underline-offset: 0.3em; }
+  @media (hover: hover) { .topics button:hover { color: var(--ink); } }
+
+  .wardrobe { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 4px; }
+
+  pre { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; width: 100%; margin: 0; padding: 18px 20px; border-radius: 12px; background: var(--raised); overflow-x: auto; font: 14px/1.6 ui-monospace, "SF Mono", Menlo, monospace; }
+
+</style>

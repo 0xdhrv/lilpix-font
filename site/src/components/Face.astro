@@ -1,0 +1,10 @@
+---
+interface Props { name: string }
+const { name } = Astro.props;
+---
+
+<svg class="face" data-face={name} viewBox="0 0 15 11" role="img" aria-label={name}><use href={`#face-${name}`} /></svg>
+
+<style>
+  .face { display: block; width: 45px; height: 33px; padding: 3px; border-radius: 6px; background: #17171a; color: #f2f2f2; fill: currentColor; shape-rendering: crispEdges; }
+</style>

@@ -1,0 +1,19 @@
+---
+/** Every face the font can make, once, for <Face> to point at. */
+import data from '../data/feels.json';
+import type { Face } from '../scripts/reader';
+
+const W = 15, H = 11;
+/** One path per face: each run of lit pixels is a one-high bar. */
+function draw(face: Face) {
+  const parts: [number, string[]][] = face.wide ? [[W / 2, face.wide]] : [[W / 2 - 3, face.left!], [W / 2 + 3, face.right!]];
+  return parts.map(([x, rows]) => rows.map((row, r) =>
+    [...row.matchAll(/#+/g)].map((run) => `M${x - row.length / 2 + run.index} ${H / 2 - rows.length / 2 + r}h${run[0].length}v1h-${run[0].length}z`).join('')).join('')).join('');
+}
+---
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  {Object.entries(data.faces as Record<string, Face>).map(([name, face]) => (
+    <symbol id={`face-${name}`} viewBox={`0 0 ${W} ${H}`}><path d={draw(face)} /></symbol>
+  ))}
+</svg>

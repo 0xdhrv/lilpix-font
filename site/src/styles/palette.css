@@ -1,0 +1,41 @@
+/* Written by scripts/export.py. Color 3 is the eyes. */
+@font-palette-values --day-white {
+  font-family: "Lilpix Feels";
+  base-palette: 0;
+  override-colors: 3 #f2f2f2;
+}
+@font-palette-values --day-mint {
+  font-family: "Lilpix Feels";
+  base-palette: 0;
+  override-colors: 3 #7dffb0;
+}
+@font-palette-values --day-amber {
+  font-family: "Lilpix Feels";
+  base-palette: 0;
+  override-colors: 3 #ffc94a;
+}
+@font-palette-values --day-pink {
+  font-family: "Lilpix Feels";
+  base-palette: 0;
+  override-colors: 3 #ff9ccb;
+}
+@font-palette-values --night-white {
+  font-family: "Lilpix Feels";
+  base-palette: 1;
+  override-colors: 3 #f2f2f2, 667 #4fd98a, 668 #ff7285, 669 #8fabff;
+}
+@font-palette-values --night-mint {
+  font-family: "Lilpix Feels";
+  base-palette: 1;
+  override-colors: 3 #7dffb0, 667 #4fd98a, 668 #ff7285, 669 #8fabff;
+}
+@font-palette-values --night-amber {
+  font-family: "Lilpix Feels";
+  base-palette: 1;
+  override-colors: 3 #ffc94a, 667 #4fd98a, 668 #ff7285, 669 #8fabff;
+}
+@font-palette-values --night-pink {
+  font-family: "Lilpix Feels";
+  base-palette: 1;
+  override-colors: 3 #ff9ccb, 667 #4fd98a, 668 #ff7285, 669 #8fabff;
+}

@@ -1,0 +1,15 @@
+---
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Not found · Lilpix Feels" description="This page is not here." noindex>
+  <main class="plain">
+    <h1 class="feels looks">@ this page is lost</h1>
+    <p><a href="/">Back to Lilpix Feels</a></p>
+  </main>
+</Page>
+
+<style>
+  main { min-height: 100svh; display: grid; align-content: center; gap: 20px; padding: var(--gutter); }
+  h1 { font-size: clamp(24px, 6vw, 72px); font-weight: 400; }
+</style>

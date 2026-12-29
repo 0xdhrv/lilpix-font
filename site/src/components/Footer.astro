@@ -1,0 +1,18 @@
+---
+const links = [['/', 'Home'], ['/how-it-works/', 'How it works'], ['/words/', 'Words'], ['/costumes/', 'Costumes'], ['/in-use/', 'In use']] as const;
+---
+
+<footer>
+  <nav aria-label="Pages">
+    {links.map(([href, name]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined} data-astro-prefetch>{name}</a>)}
+  </nav>
+  <p>Made by <a href="https://dhrv.pw" rel="author">Dhruv Suthar</a>. The robot is <a href="https://lilpix.dhrv.pw">lilpix</a>. There is also a <a href="https://geist-meow.dhrv.pw">font with a cat in it</a>.</p>
+</footer>
+
+<style>
+  footer { position: relative; padding: 72px var(--gutter) calc(48px + env(safe-area-inset-bottom)); color: var(--quiet); font-size: 15px; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 12px; }
+  nav a { padding-block: 11px; color: var(--ink); text-decoration: none; }
+  nav a[aria-current] { color: var(--quiet); }
+  @media (hover: hover) { nav a:hover { text-decoration: underline; } }
+</style>

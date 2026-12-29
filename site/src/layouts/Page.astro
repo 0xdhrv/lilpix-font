@@ -1,0 +1,84 @@
+---
+import '@fontsource-variable/geist';
+import '../styles/global.css';
+import geist from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+/** `alt` describes the page's share image, which scripts/og.mjs draws. */
+interface Props { title: string; description: string; alt?: string; noindex?: boolean }
+const { title, description, alt, noindex } = Astro.props;
+const url = new URL(Astro.url.pathname, Astro.site);
+const image = new URL(alt && url.pathname !== '/' ? `/og-${url.pathname.replaceAll('/', '')}.png` : '/og.png', Astro.site);
+const imageAlt = alt ?? 'A yellow meter with three gauges, a topic dial and a pixel-faced robot on top, its red probe touching a sentence.';
+const me = { '@type': 'Person', name: 'Dhruv Suthar', url: 'https://dhrv.pw' };
+const about = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url, image, inLanguage: 'en', author: me, isPartOf: { '@type': 'WebSite', name: 'Lilpix Feels', url: Astro.site, publisher: me } };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content="Dhruv Suthar" />
+    <link rel="author" href="https://dhrv.pw" />
+    {noindex ? <meta name="robots" content="noindex" /> : <><link rel="canonical" href={url} /><meta name="robots" content="max-image-preview:large" /></>}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Lilpix Feels" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:creator" content="@0xdhrv" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image:alt" content={imageAlt} />
+    <meta name="theme-color" content="#e6e7ea" />
+    {/* Here and not in the stylesheet, which often comes too late for the browser to animate the page change. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    {/* Before anything is drawn, so a saved choice never flashes the other one. */}
+    <script is:inline>
+      {
+        // Holds back what the page opens with until the script that brings it in is here.
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.dataset.enter = '';
+        try { if (localStorage.getItem('sound') === 'off') document.documentElement.dataset.sound = 'off'; } catch {}
+        // Coming from another page here, the meter is already on.
+        if (document.referrer.startsWith(location.origin + '/')) document.documentElement.dataset.within = '';
+        const root = document.documentElement, system = matchMedia('(prefers-color-scheme: dark)');
+        const saved = () => { try { return localStorage.getItem('theme'); } catch { return null; } };
+        const apply = (theme) => {
+          root.dataset.theme = theme;
+          document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#131316' : '#e6e7ea';
+          document.dispatchEvent(new Event('themechange'));
+        };
+        window.setTheme = (theme) => { try { localStorage.setItem('theme', theme); } catch {} apply(theme); };
+        apply(saved() ?? (system.matches ? 'dark' : 'light'));
+        system.addEventListener('change', () => { if (!saved()) apply(system.matches ? 'dark' : 'light'); });
+      }
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {!noindex && <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />}
+    <link rel="preload" href={geist} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/LilpixFeels.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body>
+    <Header />
+    <slot />
+    <Footer />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>

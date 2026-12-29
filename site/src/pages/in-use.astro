@@ -1,0 +1,159 @@
+---
+import Page from '../layouts/Page.astro';
+
+const chat = [
+  ['them', 'are you coming tonight?'], ['me', 'yes! so excited'], ['them', 'i got the good cake'], ['me', 'i love you'],
+] as const;
+const commits = [
+  ['a41f0c2', 'fixed the login bug'], ['9be7713', 'tests are failing again'], ['3d02e8a', 'deployed to production'], ['c7705d1', 'no idea why this works'],
+] as const;
+const week = [
+  ['Mon', 'all day in meetings'], ['Tue', 'gym before work'], ['Wed', 'exam, and i am nervous'], ['Thu', 'dinner with friends'], ['Fri', 'flight to the beach'],
+] as const;
+const reviews = [
+  ['Ramen counter', 'best ramen in the city'], ['Hotel by the station', 'noisy and expensive'], ['Phone repair', 'slow but they fixed it'],
+] as const;
+const diary = ['raining all morning', 'i miss my old house', 'made a new friend', 'happy diwali to me'];
+const team = [
+  ['Asha', 'i have an idea for the logo'], ['Tom', 'stuck on the report'], ['Mei', 'on a train, back at 4'], ['Leo', 'sick, sorry'],
+] as const;
+const backgrounds = [
+  ['White', '#ffffff', '#141416', 'day'], ['Sky', '#cfe1fb', '#141416', 'day'], ['Yellow', '#f8c93f', '#141416', 'day'], ['Forest', '#12362a', '#f1f3ee', 'night'], ['Charcoal', '#1d1d21', '#f1f1f3', 'night'],
+] as const;
+const eyes = [['White', 'white', '#f2f2f2'], ['Mint', 'mint', '#7dffb0'], ['Amber', 'amber', '#ffc94a'], ['Pink', 'pink', '#ff9ccb']] as const;
+---
+
+<Page title="In use · Lilpix Feels" description="Lilpix Feels in chats, commits, calendars and diaries. Every line is a field you can change." alt="“Places to feel things” above a yellow sheet, where a small robot starts the line “hello, sunshine”.">
+  <main class="plain">
+    <h1>Places to feel things</h1>
+    <p class="lead">Every line on this page is a field. Change any of them and its robot changes its mind.</p>
+
+    <section class="try" style="--sheet: #f8c93f; --on: #141416">
+      <input class="field feels looks big" data-largest="110" value="@ hello, sunshine" aria-label="A line to try on different backgrounds" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" style="font-palette: --day-white" />
+      <div class="swatches">
+        <fieldset>
+          <legend>Background</legend>
+          {backgrounds.map(([name, sheet, on, shell]) => (
+            <label><input type="radio" name="sheet" value={shell} data-sheet={sheet} data-on={on} checked={name === 'Yellow'} /><i style={`background:${sheet}`}></i><span class="sr-only">{name}</span></label>
+          ))}
+        </fieldset>
+        <fieldset>
+          <legend>Eyes</legend>
+          {eyes.map(([name, value, color], i) => (
+            <label><input type="radio" name="eyes" value={value} checked={i === 0} /><i style={`background:${color}`}></i><span class="sr-only">{name}</span></label>
+          ))}
+        </fieldset>
+      </div>
+    </section>
+
+    <div class="uses">
+      <section class="wide">
+        <h2>Messages</h2>
+        <div class="chat">
+          {chat.map(([who, text]) => <div class:list={['bubble', who]}><input class="field feels" data-largest="28" value={`@ ${text}`} aria-label={who === 'me' ? 'Your message' : 'Their message'} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></div>)}
+        </div>
+      </section>
+
+      <section>
+        <h2>Diary</h2>
+        <div class="diary">
+          {diary.map((text, i) => <input class="field feels" data-largest="28" value={`@ ${text}`} aria-label={`Diary, line ${i + 1}`} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" />)}
+        </div>
+      </section>
+
+      <section>
+        <h2>Commits</h2>
+        <ul class="rows">
+          {commits.map(([hash, text]) => <li><code>{hash}</code><input class="field feels" data-largest="24" value={`@ ${text}`} aria-label={`Commit ${hash}`} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></li>)}
+        </ul>
+      </section>
+
+      <section class="wide">
+        <h2>The week</h2>
+        <ul class="rows week">
+          {week.map(([day, text]) => <li><b>{day}</b><input class="field feels" data-largest="34" value={`@ ${text}`} aria-label={day} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></li>)}
+        </ul>
+      </section>
+
+      <section class="wide">
+        <h2>Reviews</h2>
+        <ul class="rows stacked">
+          {reviews.map(([place, text]) => <li><input class="field feels" data-largest="36" value={`@ ${text}`} aria-label={`Review of ${place}`} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /><span>{place}</span></li>)}
+        </ul>
+      </section>
+
+      <section>
+        <h2>Who’s doing what</h2>
+        <ul class="rows stacked">
+          {team.map(([name, text]) => <li><span>{name}</span><input class="field feels" data-largest="24" value={`@ ${text}`} aria-label={`${name}’s status`} maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false" /></li>)}
+        </ul>
+      </section>
+    </div>
+
+    <p class="quiet end">The names and messages are made up. Eye color and shell come from <code>font-palette</code>, so they are plain CSS too.</p>
+  </main>
+</Page>
+
+<script>
+  import { fitField, followPointer } from '../scripts/field';
+
+  const fields = [...document.querySelectorAll<HTMLInputElement>('.field')];
+  // Below 16px, a phone zooms in on the field being typed in.
+  const smallest = matchMedia('(pointer: coarse)').matches ? 16 : 13;
+  const fit = (f: HTMLInputElement) => fitField(f, Math.min(Number(f.dataset.largest), innerWidth * 0.12), smallest);
+  const all = () => fields.forEach(fit);
+  document.fonts.load('40px "Lilpix Feels"', '@ a').then(all);
+  addEventListener('resize', all);
+  for (const f of fields) f.addEventListener('input', () => fit(f));
+  followPointer();
+
+  const sheet = document.querySelector<HTMLElement>('.try')!, big = document.querySelector<HTMLElement>('.big')!;
+  const pick = (name: string) => sheet.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)!;
+  sheet.addEventListener('change', () => {
+    const ground = pick('sheet');
+    sheet.style.setProperty('--sheet', ground.dataset.sheet!);
+    sheet.style.setProperty('--on', ground.dataset.on!);
+    big.style.setProperty('font-palette', `--${ground.value}-${pick('eyes').value}`);
+  });
+</script>
+
+<style>
+  .lead { margin-top: 18px; max-width: 46ch; font-size: 19px; color: var(--quiet); }
+  .try { margin-top: 48px; padding: clamp(56px, 10vw, 130px) clamp(20px, 5vw, 72px) 20px; border-radius: 20px; background: var(--sheet); color: var(--on); transition: background-color 250ms ease; }
+  .big { height: 1.7em; min-height: 80px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px 40px; margin-top: clamp(40px, 7vw, 90px); }
+  fieldset { display: flex; align-items: center; gap: 0; margin: 0 0 0 -4px; padding: 0; border: 0; }
+  legend { float: left; margin-right: 10px; padding: 0 4px; font-size: 15px; }
+  .swatches label { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  .swatches input { position: absolute; opacity: 0; }
+  .swatches i { width: 26px; height: 26px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.6); }
+  .swatches :checked + i { outline: 2px solid var(--on); outline-offset: 3px; }
+  .swatches :focus-visible + i { outline: 3px solid var(--on); outline-offset: 5px; }
+
+  .uses { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 88px 56px; margin-top: 96px; }
+  .uses > section { grid-column: span 5; min-width: 0; }
+  .uses > .wide { grid-column: span 7; }
+  .uses h2 { font-size: 24px; letter-spacing: -0.025em; margin-bottom: 18px; }
+  .uses .field { height: 1.9em; min-height: 44px; }
+
+  .chat { display: grid; gap: 8px; }
+  .bubble { width: min(100%, 460px); padding: 6px 18px; border-radius: 20px; background: var(--raised); }
+  .bubble.me { justify-self: end; background: none; box-shadow: inset 0 0 0 1px var(--edge); }
+
+  .diary { padding: 14px 20px 26px; border-radius: 4px; background: var(--raised); }
+  .diary .field { height: 56px; border-bottom: 1px solid var(--line); }
+
+  .rows { list-style: none; }
+  .rows li { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: center; gap: 16px; padding-block: 8px; border-bottom: 1px solid var(--line); }
+  .rows :is(b, span), .rows code { font-size: 15px; font-weight: 500; color: var(--quiet); }
+  .rows code, .end code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 13px; }
+  .rows li:not(.stacked li) > :first-child { padding-top: 7px; }
+  .week li { grid-template-columns: 3.2em minmax(0, 1fr); padding-block: 12px; }
+  .stacked li { display: block; padding-block: 12px; }
+  .end { margin-top: 72px; font-size: 15px; }
+
+  @media (max-width: 860px) {
+    .uses { display: block; margin-top: 64px; }
+    .uses > section { margin-bottom: 56px; }
+  }
+</style>
