@@ -10,7 +10,7 @@ interface Props { title: string; description: string; alt?: string; noindex?: bo
 const { title, description, alt, noindex } = Astro.props;
 const url = new URL(Astro.url.pathname, Astro.site);
 const image = new URL(alt && url.pathname !== '/' ? `/og-${url.pathname.replaceAll('/', '')}.png` : '/og.png', Astro.site);
-const imageAlt = alt ?? 'A yellow meter with three gauges, a topic dial and a pixel-faced robot on top, its red probe touching a sentence.';
+const imageAlt = alt ?? 'A small pixel robot with a rocket on its screen, above the line “i finally fixed the bug”.';
 const me = { '@type': 'Person', name: 'Dhruv Suthar', url: 'https://dhrv.pw' };
 const about = { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url, image, inLanguage: 'en', author: me, isPartOf: { '@type': 'WebSite', name: 'Lilpix Feels', url: Astro.site, publisher: me } };
 ---

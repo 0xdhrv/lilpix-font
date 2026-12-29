@@ -2,7 +2,7 @@
 
 A font that reads how a line feels. Start a line with `@` and a small pixel robot shows it.
 
-![A yellow meter with three gauges, a topic dial and a pixel-faced robot on top. Its red probe touches the line “i finally fixed the bug”.](./site/public/og.png)
+![A small pixel robot with a rocket on its screen, above the line “i finally fixed the bug”.](./site/public/og.png)
 
 [Website](https://lilpix-feels.dhrv.pw) · [How it works](https://lilpix-feels.dhrv.pw/how-it-works/) · [Words](https://lilpix-feels.dhrv.pw/words/) · [Costumes](https://lilpix-feels.dhrv.pw/costumes/) · [Download](https://github.com/0xdhrv/lilpix-font/raw/main/site/public/fonts/LilpixFeels.zip)
 
@@ -64,7 +64,7 @@ npm run dev
 | `npm test`       | Test the site’s reader against the font (needs `brew install harfbuzz`) |
 | `npm run check`  | Type-check                                                           |
 | `npm run build`  | Build to `dist/`                                                     |
-| `npm run og`     | Redraw the share images from the build (needs Google Chrome)         |
+| `npm run og`     | Redraw the share images (needs Google Chrome)                        |
 | `npm run deploy` | Build, then publish to Cloudflare                                    |
 
 The site is made with [Astro](https://astro.build), [three.js](https://threejs.org), [Anime.js](https://animejs.com) and [Ruido](https://ruido.ana.sh), and set in [Geist](https://vercel.com/font).
