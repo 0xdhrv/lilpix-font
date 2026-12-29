@@ -1,0 +1,99 @@
+# valence arousal dominance [topic] | words. Phrases are allowed.
+3 2 0 | amazing, awesome, incredible, fantastic, thrilled, ecstatic, yay, woohoo, epic, excited, exciting, unbelievable, can't wait, cant wait, let's go, lets go, hyped, stoked
+2 1 0 | happy, happier, great, glad, fun, enjoy, enjoyed, enjoying, joy, smile, smiling, cheerful, wonderful, lovely, beautiful, perfect, best, brilliant, excellent, sweet, delightful, :), :d
+1 0 0 | good, nice, fine, ok, okay, cool, better, like, liked, cute, thanks, thank you, grateful, hope, hopeful, kind, lucky, works, working, easy, yes, helpful, friendly, delicious
+2 -2 0 | calm, relaxed, relaxing, peaceful, peace, chill, chilling, cozy, serene, gentle
+2 1 2 | proud, won, win, winning, confident, nailed it, shipped, fixed, solved, finished, success, victory, champion, finally
+3 1 0 love | love, loved, loves, loving, adore, in love, <3
+1 0 0 love | crush, kiss, darling, heart, hearts, date, valentine
+-2 -1 -1 love | miss you, miss her, miss him, miss them, broke up, breakup, heartbroken
+-2 -2 -1 | without you, without her, without him, without them, sad, sadder, down, unhappy, lonely, alone, cry, cried, crying, tears, miserable, hurt, hurts, empty, lost, goodbye, gave up, :(, miss, missing, sorry, disappointed
+-3 2 2 | angry, mad, furious, hate, hated, hates, rage, unfair, fed up, livid, outrageous
+-2 1 2 | annoyed, annoying, stupid, sucks, ugh, frustrated, frustrating, rude, irritated
+-2 2 -2 | scared, afraid, terrified, panic, panicking, worried, worry, anxious, nervous, scary, fear, stressed, stressful, overwhelmed, danger
+-1 -3 0 | bored, boring, meh, dull, whatever, slow
+-2 0 0 | bad, terrible, awful, horrible, worst, worse, broken, broke, fail, failed, failing, fails, wrong, ruined, hard, crashed, crashing, crash, down again, problem, burnt, cancelled
+0 3 0 | wow, omg, whoa, what the, suddenly, surprise, surprised, shocked
+2 2 0 laugh | lol, haha, hahaha, lmao, hilarious, funny, joke, laughing
+0 0 0 sleep | tired, sleepy, sleep, sleeping, nap, bed, bedtime, good night, goodnight, yawn, slept
+-2 -2 0 sleep | exhausted, drained, burned out, burnt out, insomnia
+0 0 0 code | code, coding, bug, bugs, deploy, deployed, build, compile, server, typescript, css, javascript, app, website, merge, prod, production, tests, pr, font, fonts
+0 0 0 food | food, hungry, pizza, lunch, dinner, breakfast, burger, ramen, taco, tacos, cake, eat, eating, snack, biryani, cooking, sushi
+0 0 0 coffee | coffee, espresso, latte, chai, tea, caffeine
+0 0 0 music | music, song, songs, singing, concert, playlist, album, guitar, dance, dancing
+0 0 0 money | money, rich, salary, paid, payday, rent, bill, bills, stocks, bitcoin, broke again
+-2 0 -1 sick | sick, ill, fever, headache, flu, vomit, gross, nauseous, ew, disgusting
+0 0 0 game | game, games, gaming, match, level, boss fight, playing
+0 0 0 rain | rain, raining, rainy, storm, clouds, cloudy, monsoon
+1 0 0 sun | sun, sunny, sunshine, summer, beach, good morning
+0 0 0 cold | cold, freezing, snow, snowing, winter, ice
+0 0 0 hot | hot, heatwave, burning, melting, fire
+1 1 0 party | party, birthday, celebrate, celebrating, congrats, congratulations, wedding, weekend, friday, new year
+1 0 0 cat | cat, cats, kitten, kitty, meow
+1 0 0 dog | dog, dogs, puppy, good boy
+0 0 0 travel | travel, traveling, flight, airport, trip, vacation, holiday, plane
+0 0 0 ask | why, how, what if, wonder, wondering, maybe, confused, confusing, curious, huh, hmm
+not | not, no, never, don't, dont, didn't, didnt, can't, cant, won't, wont, isn't, isnt, wasn't, wasnt, doesn't, doesnt, aren't, arent, ain't, without, couldn't, couldnt
+very | so, very, really, super, extremely, absolutely, totally, truly, insanely, soo, sooo, much
+but | but, however, although, though, yet, until, then
+# more feelings
+3 2 0 | overjoyed, magical, legendary, mindblowing, insane, phenomenal, dream come true, best day ever
+2 1 0 | pleased, delighted, blessed, awesomeness, charming, fabulous, superb, impressive, impressed, favorite, favourite, gorgeous, adorable, laugh, enjoyable, refreshing, inspired, inspiring, glorious, joyful
+1 0 0 | alright, decent, interesting, useful, safe, ready, clean, warm, comfy, comfortable, welcome, smooth, neat, solid, pleasant, healthy, clever, smart, fresh, free, relieved, better now
+2 -2 0 | quiet, slow morning, meditation, meditating, yoga, content, settled, at peace, no rush
+2 1 2 | powerful, achieved, promoted, promotion, crushed it, killed it, did it, made it, launched, passed, merged, victorious, brave, unstoppable, accomplished, graduated
+-2 -2 -1 | depressed, hopeless, heartache, grief, grieving, homesick, ignored, forgotten, rejected, regret, ashamed, embarrassed, weak, helpless, let down, gloomy, blue, sorrow, weep, upset, disappointing
+-3 2 2 | furious at, pissed, disgusted, betrayed, enraged, outraged, fuming, screaming at, sick of
+-2 1 2 | irritating, ridiculous, pathetic, useless, lame, noisy, jealous, bitter, blocked, argue, argued, arguing, fight, spam
+-2 2 -2 | terrifying, frightened, horrified, nightmare, creepy, tense, dread, dreading, shaking, urgent, emergency, late, running late, deadline, pressure, alarmed, uneasy
+-1 -3 0 | tedious, monotonous, pointless, uninspired, nothing to do, waiting, lazy, blah
+-2 0 0 | painful, pain, mess, messy, dirty, poor, sadly, unfortunately, cheap, difficult, stuck, stolen, missed, rejected again, expensive, hurting, disaster, mistake, delayed, delay, bumpy, unlucky, flop
+0 3 0 | shock, plot twist, incoming, breaking news, seriously, no way
+2 2 0 laugh | rofl, giggle, giggling, meme, memes, comedy, silly, jokes
+-1 -1 0 | lukewarm, average, mediocre, tasteless, bland, awkward
+# more topics
+0 0 0 work | work, meeting, meetings, boss, office, standup, monday, mondays, client, email, emails, slack, report, job
+0 0 0 study | book, books, read, reading, study, studying, exam, exams, homework, school, class, college, library, learn, learning, math
+0 0 0 gym | gym, workout, run, running, marathon, lifting, squats, fitness, training, football, cricket
+0 0 0 spooky | ghost, ghosts, halloween, haunted, vampire, zombie, zombies, horror
+0 0 0 space | space, stars, star, rocket, moon, planet, galaxy, alien, aliens, mars, orbit
+0 0 0 home | home, house, blanket, sofa, couch, apartment, roommate
+0 0 0 photo | photo, photos, selfie, camera, picture, pictures, instagram
+0 0 0 secret | secret, secrets, password, private, hidden, surprise party
+0 0 0 phone | phone, wifi, internet, battery, signal, online, laptop, charger
+0 0 0 drinks | beer, wine, drinks, pub, cocktail, cocktails, bar, whisky
+0 0 0 ocean | ocean, sea, swim, swimming, waves, surf, surfing, whale, fish, pool
+0 0 0 garden | garden, flower, flowers, tree, trees, plant, plants, forest, rose, spring
+0 0 0 drive | car, drive, driving, traffic, road trip, uber, parking, train, bus
+0 0 0 idea | idea, ideas, design, designing, figma, logo, sketch, brainstorm, prototype
+0 0 0 robot | robot, robots, lilpix, ai, machine, claude, chatbot
+0 0 0 xmas | christmas, xmas, santa, gift, gifts, present, presents
+# Hindi and Gujarati, in Latin letters
+3 2 0 | zabardast, kamaal, jhakaas, mazedaar, jordaar
+2 1 0 | mast, bindaas, badhiya, khush, khushi, maja, majja, maza, mazaa, saras, majama, mubarak
+2 1 2 | shabash, jeet gaye
+1 0 0 | accha, achha, theek, saru, shukriya, dhanyavaad, aabhar, kem cho, namaste
+2 1 0 love | pyaar, pyar, prem, jaan
+-2 -2 -1 | dukhi, udaas, dukh
+-3 2 2 | gussa, gusso
+-2 1 2 | bakwas, bakwaas, bekaar, bekar
+-2 2 -2 | darr, dar lagta hai, tension
+0 0 0 sleep | neend, thak gaya, thak gayi, thaki gayo
+0 0 0 food | khana, bhookh, bhukh, dhokla, thepla, samosa, vada pav, fafda, jalebi, mithai, khakhra, undhiyu, ladoo, paneer, dosa
+0 0 0 work | kaam
+0 0 0 home | ghar
+0 0 0 ask | kyun, kya, kem
+very | bahut, bohot, khub, bahu, ekdum
+but | lekin, magar
+# even more English
+3 2 0 | marvelous, sensational, spectacular, unreal, outstanding, on top of the world, over the moon, mind blowing, goosebumps, bliss
+2 1 0 | celebration, hug, hugs, cuddle, sunshiny, sparkle, yum, yummy, tasty, win win, treat, playful, cheer, cheers, bright, grin, blissful, energetic, bonus, reunion, together, friends, friend, family
+1 0 0 | simple, steady, progress, improving, improved, stable, fair, honest, patient, recovering, organized, tidy, polite, sure, right, done
+2 -2 0 | rest, resting, rested, breathe, breathing, still, spa, massage, candle, unwind, unplugged
+2 1 2 | bold, fearless, determined, focused, motivated, productive, finished it, nailed, beat, conquered, hired, got the job
+-2 -2 -1 | farewell, moved away, left me, ghosted, tearful, broken inside, melancholy, numb, let me down, gone, nobody, unloved, bored to tears
+-3 2 2 | rant, screaming, yelling, yelled, infuriating, unacceptable, scam, scammed, lied, liar
+-2 1 2 | petty, clingy, cringe, overrated, buggy, laggy, glitchy, nonsense, grumpy, cranky
+-2 2 -2 | hiding, chased, stranger, trembling, sweating, terror, shaky, paranoid, interview, exam stress
+-2 0 0 | sore, ache, aching, leaking, flat tyre, flat tire, lost my keys, traffic jam, cracked, rotten, stale, soggy, spilled, late again, fined, out of stock, declined, denied, bugged, tough, rough, cursed
+0 3 0 | boom, gasp, oh my god, woah, holy moly, unexpected
